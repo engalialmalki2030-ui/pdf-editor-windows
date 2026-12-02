@@ -1,0 +1,24 @@
+name: Build Windows
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack
+        shell: pwsh
+        run: |
+          $z = Get-ChildItem -Recurse -Filter *.zip | Where-Object { $_.FullName -notmatch '\\.git\\' } | Select-Object -First 1
+          Expand-Archive -LiteralPath $z.FullName -DestinationPath . -Force
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build
+        shell: pwsh
+        run: ./PDF-Editor-Win11/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Editor-Windows
+          path: PDF-Editor-Win11/out
